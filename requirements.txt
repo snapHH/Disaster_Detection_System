@@ -1,0 +1,12 @@
+Flask>=2.0
+requests
+pandas
+numpy
+scikit-learn
+qiskit>=0.45
+qiskit-aer
+qiskit-optimization
+folium>=0.12
+APScheduler # For background tasks
+ObsPy # Optional, for advanced seismic waveform analysis
+joblib # For saving/loading scikit-learn models

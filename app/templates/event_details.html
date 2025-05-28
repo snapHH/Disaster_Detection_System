@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Details & Analysis - TerraGuard AI-Q</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <style>
+        .details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .detail-card { background: #f9f9f9; padding: 20px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .detail-card h3 { margin-top: 0; color: #0056b3; border-bottom: 2px solid #0056b3; padding-bottom: 10px;}
+        .detail-card h3 i { margin-right: 8px; }
+        .risk-high { color: red; font-weight: bold; }
+        .risk-moderate { color: orange; font-weight: bold; }
+        .risk-low { color: green; }
+        .qc-details-box { font-size: 0.9em; background: #e9ecef; padding: 10px; border-radius: 4px; margin-top:10px; max-height: 150px; overflow-y: auto;}
+        #infra-map { height: 450px; width: 100%; border: 1px solid #ccc; margin-top: 15px; border-radius: 5px;}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+             <h1><i class="fas fa-chart-area"></i> Event Analysis: {{ event.place }}</h1>
+        </header>
+
+        <div class="details-grid">
+            <div class="detail-card">
+                <h3><i class="fas fa-info-circle"></i> Earthquake Properties</h3>
+                <p><strong>ID:</strong> {{ event.id }}</p>
+                <p><strong>Time (UTC):</strong> {{ event.time_utc }}</p>
+                <p><strong>Location:</strong> {{ event.place }}</p>
+                <p><strong>Coordinates:</strong> Lat: {{ "%.2f"|format(event.latitude) }}, Lon: {{ "%.2f"|format(event.longitude) }}</p>
+                <p><strong>Magnitude:</strong> {{ "%.1f"|format(event.magnitude) }} (Category: {{event.magnitude_category}})</p>
+                <p><strong>Depth:</strong> {{ "%.1f"|format(event.depth_km) }} km ({{ 'Shallow' if event.is_shallow else 'Deep' }})</p>
+                <p><strong>USGS Tsunami Flag:</strong> {{ event.tsunami_alert if event.tsunami_alert is not none else 'N/A' }}</p>
+                <p><strong>Significance Score:</strong> {{ event.significance }}</p>
+                <p><a href="{{ event.url }}" target="_blank">View on USGS <i class="fas fa-external-link-alt"></i></a></p>
+            </div>
+
+            <div class="detail-card">
+                <h3><i class="fas fa-water"></i> AI Tsunami Risk Assessment</h3>
+                <p><strong>Likely Offshore for Tsunami Gen:</strong> {{ 'Yes' if event.likely_offshore_for_tsunami else 'No/Uncertain' }}</p>
+                <p><strong>Assessed Risk Level:</strong>
+                    <span class="
+                        {% if 'high' in event.tsunami_risk_assessment.lower() %}risk-high
+                        {% elif 'moderate' in event.tsunami_risk_assessment.lower() %}risk-moderate
+                        {% else %}risk-low
+                        {% endif %}
+                    ">{{ event.tsunami_risk_assessment }}</span>
+                </p>
+                <p><em>Assessment based on magnitude, depth, and location characteristics.</em></p>
+            </div>
+
+            {% if qc_results %}
+            <div class="detail-card">
+                <h3><i class="fas fa-atom"></i> Quantum-Inspired Aid Prioritization</h3>
+                {% if qc_results.error %}
+                    <p class="error-message">{{ qc_results.error }}</p>
+                {% elif qc_results.prioritized_sites %}
+                    <p>For the configured coastal region, the following critical sites are suggested for priority inspection/aid:</p>
+                    <ul>
+                        {% for site in qc_results.prioritized_sites %}
+                        <li><strong>{{ site.name }}</strong> ({{ site.type }}) - Lat: {{ "%.2f"|format(site.latitude) }}, Lon: {{ "%.2f"|format(site.longitude) }}</li>
+                        {% endfor %}
+                    </ul>
+                    <div class="qc-details-box">
+                        <strong>Optimizer Details:</strong> {{ qc_results.solution_details }}
+                    </div>
+                {% else %}
+                    <p>No specific sites prioritized by the QC module under current conditions or configuration.</p>
+                     <div class="qc-details-box">
+                        <strong>Optimizer Details:</strong> {{ qc_results.solution_details }}
+                    </div>
+                {% endif %}
+                 {% if infrastructure_map_html %}
+                    <div id="infra-map-container">
+                         <h4>Prioritization Map (Hypothetical Region)</h4>
+                        {{ infrastructure_map_html|safe }}
+                    </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="actions" style="margin-top: 30px; text-align: center;">
+            <a href="{{ url_for('index') }}" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Main Dashboard</a>
+        </div>
+
+        <footer>
+            <p>Data sourced from USGS. Quantum components are simulated. This is a prototype system.</p>
+        </footer>
+    </div>
+</body>
+</html>

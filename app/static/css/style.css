@@ -1,0 +1,200 @@
+/* app/static/css/style.css */
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+    background-color: #eef1f5; /* Light grayish blue */
+    color: #333;
+}
+
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 20px auto;
+    background-color: #fff;
+    box-shadow: 0 0 15px rgba(0,0,0,0.07);
+    border-radius: 8px;
+    padding: 0; /* Remove padding to allow header/footer full width */
+}
+
+header {
+    background: linear-gradient(to right, #005c97, #363795); /* Blue gradient */
+    color: #fff;
+    padding: 25px 30px;
+    text-align: center;
+    border-radius: 8px 8px 0 0;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 2.2em;
+    font-weight: 600;
+}
+header h1 i {
+    margin-right: 12px;
+    color: #79c6ff; /* Lighter blue for icon */
+}
+header p {
+    margin-top: 5px;
+    font-size: 1.0em;
+    opacity: 0.9;
+}
+
+.map-section, .data-section, .details-grid-container /* for event_details page */ {
+    padding: 20px 30px; /* Add padding inside sections */
+}
+
+h2, h3 {
+    color: #004a7c; /* Darker blue for section titles */
+}
+h2 i, h3 i {
+    margin-right: 10px;
+}
+
+
+/* Table styling for index page */
+.event-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+.event-table th, .event-table td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e0e0e0;
+}
+.event-table th {
+    background-color: #f0f4f7; /* Light blue-gray for table header */
+    font-weight: 600;
+    color: #333;
+}
+.event-table tr:nth-child(even) {
+    background-color: #f8f9fa;
+}
+.event-table tr:hover {
+    background-color: #e9ecef;
+}
+.details-link {
+    color: #007bff;
+    text-decoration: none;
+    font-weight: 500;
+}
+.details-link:hover {
+    text-decoration: underline;
+    color: #0056b3;
+}
+.details-link i {
+    margin-left: 4px;
+}
+
+
+/* General card styling for event_details */
+.detail-card {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 6px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+    margin-bottom: 20px; /* For single column layout on small screens */
+}
+.detail-card h3 {
+    margin-top: 0;
+    color: #005c97; /* Blue from header */
+    border-bottom: 2px solid #005c97;
+    padding-bottom: 10px;
+    font-size: 1.4em;
+}
+.detail-card p {
+    margin-bottom: 8px;
+    font-size: 0.95em;
+}
+.detail-card strong {
+    color: #333;
+}
+
+/* Risk level styling */
+.risk-high { color: #d9534f; font-weight: bold; } /* Bootstrap danger red */
+.risk-moderate { color: #f0ad4e; font-weight: bold; } /* Bootstrap warning orange */
+.risk-low { color: #5cb85c; } /* Bootstrap success green */
+.risk-unknown { color: #777; }
+
+.qc-details-box {
+    font-size: 0.85em;
+    background: #f1f3f5; /* Lighter gray */
+    padding: 12px;
+    border-radius: 4px;
+    margin-top: 12px;
+    max-height: 150px;
+    overflow-y: auto;
+    border: 1px solid #dee2e6;
+    line-height: 1.4;
+}
+.qc-details-box strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #333;
+}
+
+.error-message {
+    color: #d9534f;
+    background-color: #f8d7da;
+    padding: 10px;
+    border: 1px solid #f5c6cb;
+    border-radius: 4px;
+}
+
+/* Map container styling */
+#map-container, #infra-map-container { /* For main map and QC map */
+    margin-top: 15px;
+    border-radius: 6px;
+    overflow: hidden; /* Ensures map corners are rounded if map itself isn't */
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+#map, #infra-map { /* The actual map div */
+    height: 500px;
+    width: 100%;
+}
+#infra-map { height: 450px; }
+
+
+.actions {
+    margin-top: 30px;
+    text-align: center;
+    padding-bottom: 20px; /* Add padding if part of a section */
+}
+.back-btn {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: #6c757d; /* Bootstrap secondary gray */
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    font-size: 1em;
+    transition: background-color 0.2s ease;
+}
+.back-btn:hover {
+    background-color: #5a6268;
+}
+.back-btn i {
+    margin-right: 6px;
+}
+
+footer {
+    text-align: center;
+    margin-top: 20px; /* Reduced margin if sections have padding */
+    padding: 20px 30px;
+    border-top: 1px solid #e0e0e0;
+    font-size: 0.85em;
+    color: #555;
+    background-color: #f8f9fa; /* Light footer background */
+    border-radius: 0 0 8px 8px;
+}
+
+/* Responsive grid for event_details */
+@media (min-width: 768px) {
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 25px;
+    }
+}
