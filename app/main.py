@@ -141,19 +141,20 @@ def event_details(event_id):
         # Highlight prioritized sites from QC
         if qc_prioritization_results and qc_prioritization_results.get("prioritized_sites"):
             for site in qc_prioritization_results["prioritized_sites"]:
-                 folium.CircleMarker(
+                folium.CircleMarker(
                     location=[site['latitude'], site['longitude']],
                     radius=8,
                     popup=f"PRIORITIZED: {site['name']} ({site['type']})",
                     tooltip=f"PRIORITIZED: {site['name']}",
-                    color='cyan', fill=True, fill_color='cyan', fill_opacity=0.9,
-                    icon=folium.Icon(color='blue', icon='star') # Icon not directly supported by CircleMarker, needs regular Marker for custom icon
+                    color='cyan',
+                    fill=True,
+                    fill_color='cyan',
+                    fill_opacity=0.9
                 ).add_to(qc_map)
-                # Add a regular marker for icon if needed
                 folium.Marker(
                     [site['latitude'], site['longitude']],
                     tooltip=f"PRIORITIZED: {site['name']}",
-                    icon=folium.Icon(color='blue', icon='ambulance', prefix='fa') # Example icon
+                    icon=folium.Icon(color='blue', icon='ambulance', prefix='fa')
                 ).add_to(qc_map)
 
 

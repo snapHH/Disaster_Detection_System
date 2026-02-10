@@ -14,6 +14,16 @@ from qc_optimizer.quantum_priority_scheduler import (
 )
 from config import INFRASTRUCTURE_CONFIG_PATH
 
+
+def _has_valid_infrastructure_config(path):
+    if not os.path.exists(path) or os.path.getsize(path) == 0:
+        return False
+    try:
+        with open(path, 'r') as f:
+            return bool(json.load(f).get("infrastructure"))
+    except (json.JSONDecodeError, OSError, AttributeError):
+        return False
+
 class TestQCOptimizer(unittest.TestCase):
 
     @classmethod
@@ -72,7 +82,7 @@ class TestQCOptimizer(unittest.TestCase):
         constraint = qp.linear_constraints[0]
         self.assertEqual(constraint.rhs, params["max_sites_to_prioritize"])
         for i in range(len(infra_list)):
-            self.assertEqual(constraint.linear.get_coefficient(i), 1)
+            self.assertEqual(constraint.linear.to_dict().get(i), 1)
 
     def test_create_prioritization_qubo_k0(self):
         infra_list = self.dummy_infra_data["infrastructure"]
@@ -90,8 +100,7 @@ class TestQCOptimizer(unittest.TestCase):
     # Consider marking as slow or running selectively.
     # It also depends on the dummy_infra_data and INFRASTRUCTURE_CONFIG_PATH management.
     # For a robust test, mock `load_infrastructure_config` within `get_prioritized_sites_for_event`.
-    @unittest.skipUnless(os.path.exists(INFRASTRUCTURE_CONFIG_PATH) and \
-                         json.load(open(INFRASTRUCTURE_CONFIG_PATH, 'r')).get("infrastructure"),
+    @unittest.skipUnless(_has_valid_infrastructure_config(INFRASTRUCTURE_CONFIG_PATH),
                          "Skipping test_get_prioritized_sites_for_event: Requires valid main infrastructure config or proper mocking.")
     def test_get_prioritized_sites_for_event(self):
         # This will use the main INFRASTRUCTURE_CONFIG_PATH unless mocked.
