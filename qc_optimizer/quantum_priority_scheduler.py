@@ -1,12 +1,42 @@
 # qc_optimizer/quantum_priority_scheduler.py
 import json
 import numpy as np
-from qiskit import Aer
-from qiskit.algorithms.minimum_eigensolvers import QAOA
-from qiskit.algorithms.optimizers import COBYLA
 from qiskit_optimization import QuadraticProgram
 from qiskit_optimization.algorithms import MinimumEigenOptimizer
-from qiskit.utils import QuantumInstance # For Qiskit < 0.46
+
+# Qiskit APIs differ significantly across versions. Keep imports optional so the
+# module still works (with a classical fallback) when quantum dependencies are
+# unavailable or partially installed.
+QISKIT_RUNTIME_AVAILABLE = True
+QISKIT_IMPORT_ERROR = None
+
+try:
+    from qiskit_aer import Aer
+except Exception:  # pragma: no cover - version-dependent import path
+    try:
+        from qiskit import Aer
+    except Exception as exc:  # pragma: no cover - handled via fallback path
+        Aer = None
+        QISKIT_RUNTIME_AVAILABLE = False
+        QISKIT_IMPORT_ERROR = exc
+
+try:
+    from qiskit.algorithms.minimum_eigensolvers import QAOA
+    from qiskit.algorithms.optimizers import COBYLA
+except Exception:  # pragma: no cover - newer package split
+    try:
+        from qiskit_algorithms.minimum_eigensolvers import QAOA
+        from qiskit_algorithms.optimizers import COBYLA
+    except Exception as exc:  # pragma: no cover - handled via fallback path
+        QAOA = None
+        COBYLA = None
+        QISKIT_RUNTIME_AVAILABLE = False
+        QISKIT_IMPORT_ERROR = exc
+
+try:
+    from qiskit.utils import QuantumInstance  # For Qiskit < 0.46
+except Exception:  # pragma: no cover - API removed in newer versions
+    QuantumInstance = None
 # For Qiskit >= 0.46, Sampler and Estimator primitives are preferred.
 # from qiskit.primitives import Sampler
 # from qiskit_algorithms import SamplingVQE # Example, or use QAOA with Sampler
@@ -84,38 +114,34 @@ def create_prioritization_qubo(infra_list, params):
 
 
 def solve_qubo_qaoa(qp):
-    """Solves the Quadratic Program using QAOA."""
+    """Solves the Quadratic Program using QAOA when compatible dependencies are available."""
     if qp is None or len(qp.variables) == 0:
         print("Empty or invalid QUBO problem. Cannot solve.")
         return None
 
-    # Qiskit Runtime Primitives (Preferred for Qiskit >= 0.46)
-    # from qiskit.primitives import Sampler
-    # sampler = Sampler()
-    # qaoa = QAOA(sampler=sampler, optimizer=COBYLA(), reps=2)
-    
-    # For compatibility with older Qiskit versions / simpler setup:
-    # Using Aer simulator directly with QuantumInstance
-    backend = Aer.get_backend('aer_simulator_statevector')
-    # For Qiskit < 0.46
-    quantum_instance = QuantumInstance(backend, shots=1024, seed_simulator=42, seed_transpiler=42)
-    qaoa_mes = QAOA(sampler=quantum_instance.sampler, optimizer=COBYLA(), reps=2) # reps = p parameter
+    if not QISKIT_RUNTIME_AVAILABLE or Aer is None or QAOA is None or COBYLA is None:
+        print(f"QAOA dependencies unavailable. Falling back to classical method. ({QISKIT_IMPORT_ERROR})")
+        return None
 
-    # For Qiskit >=0.46, if not using Runtime Primitives directly with QAOA:
-    # qaoa_mes = QAOA(quantum_instance=quantum_instance, optimizer=COBYLA(), reps=2) # Adjust if QAOA API changed
-
-    optimizer = MinimumEigenOptimizer(qaoa_mes)
-    
     try:
-        result = optimizer.solve(qp)
-        if result.status.name == 'SUCCESS':
-            return result
+        backend = Aer.get_backend('aer_simulator_statevector')
+
+        # Support legacy and newer Qiskit APIs.
+        if QuantumInstance is not None:
+            quantum_instance = QuantumInstance(backend, shots=1024, seed_simulator=42, seed_transpiler=42)
+            qaoa_mes = QAOA(quantum_instance=quantum_instance, optimizer=COBYLA(), reps=2)
         else:
+            # Newer Qiskit versions use Sampler primitives.
+            from qiskit.primitives import Sampler
+            qaoa_mes = QAOA(sampler=Sampler(), optimizer=COBYLA(), reps=2)
+
+        optimizer = MinimumEigenOptimizer(qaoa_mes)
+        result = optimizer.solve(qp)
+        if result.status.name != 'SUCCESS':
             print(f"QAOA optimization status: {result.status.name}. May not be optimal.")
-            return result # Still return result for inspection
+        return result
     except Exception as e:
         print(f"Error during QAOA solution: {e}")
-        # Optionally, implement a classical fallback solver here
         return None
 
 def get_prioritized_sites_for_event(earthquake_event_data):

@@ -1,0 +1,39 @@
+{
+  "region_name": "Sample Coastal Area",
+  "center_lat": 34.05,
+  "center_lon": -118.24,
+  "infrastructure": [
+    {
+      "id": "H001",
+      "type": "Hospital",
+      "name": "Coastal General Hospital",
+      "lat": 34.01,
+      "lon": -118.29,
+      "vulnerability": 0.8,
+      "priority_score": 0.95
+    },
+    {
+      "id": "S001",
+      "type": "Shelter",
+      "name": "Harbor Community Shelter",
+      "lat": 33.98,
+      "lon": -118.27,
+      "vulnerability": 0.7,
+      "priority_score": 0.85
+    },
+    {
+      "id": "P001",
+      "type": "Power",
+      "name": "Bay Grid Substation",
+      "lat": 34.08,
+      "lon": -118.21,
+      "vulnerability": 0.6,
+      "priority_score": 0.8
+    }
+  ],
+  "aid_prioritization_params": {
+    "max_sites_to_prioritize": 2,
+    "weight_vulnerability": 0.5,
+    "weight_priority_score": 0.5
+  }
+}
